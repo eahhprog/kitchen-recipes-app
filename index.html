@@ -1,219 +1,2368 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DDX Pro Hub</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = { theme: { extend: { colors: { brand: '#39FF14', bgBase: '#050505', bgCard: '#121212', bgInput: '#1e1e1e', borderSubtle: '#2a2a2a' } } } }
-    </script>
-    <style>
-        body { background-color: #050505; color: #ffffff; overscroll-behavior-y: none; font-family: 'Inter', sans-serif; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; animation: fadeIn 0.3s ease-out forwards; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .camera-frame::before, .camera-frame::after, .camera-frame-inner::before, .camera-frame-inner::after {
-            content: ''; position: absolute; width: 30px; height: 30px; border-color: #39FF14; border-style: solid;
-        }
-        .camera-frame::before { top: 0; left: 0; border-width: 3px 0 0 3px; border-top-left-radius: 12px; }
-        .camera-frame::after { top: 0; right: 0; border-width: 3px 3px 0 0; border-top-right-radius: 12px; }
-        .camera-frame-inner::before { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-bottom-left-radius: 12px; }
-        .camera-frame-inner::after { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-bottom-right-radius: 12px; }
-    </style>
-</head>
-<body class="h-screen flex flex-col overflow-hidden">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Балансы на руках • Калистеника дома</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0B0F17;
+      --bg-elevated: #121826;
+      --card: rgba(22, 29, 45, 0.72);
+      --card-solid: #161D2D;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --lime: #4ADE80;
+      --mint: #2DD4BF;
+      --amber: #F59E0B;
+      --purple: #A78BFA;
+      --rose: #FB7185;
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --nav-height: 74px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
 
-    <header class="bg-bgCard border-b border-borderSubtle py-4 px-6 flex justify-between items-center z-20 shrink-0">
-        <div><h1 class="text-2xl font-black tracking-tight uppercase">DDX <span class="text-brand">Hub</span></h1></div>
-        <div class="h-10 w-10 rounded-xl bg-bgInput flex items-center justify-center border border-borderSubtle"><i class="fa-solid fa-bolt text-brand"></i></div>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: #06090F;
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    /* Mobile-first App Shell */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background:
+        radial-gradient(circle at 15% -5%, rgba(45, 212, 191, 0.16), transparent 42%),
+        radial-gradient(circle at 90% 10%, rgba(167, 139, 250, 0.14), transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(74, 222, 128, 0.08), transparent 45%),
+        var(--bg);
+      box-shadow: 0 0 80px rgba(0, 0, 0, 0.75);
+      padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 24px);
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 480px) {
+      .app-shell {
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 428px;
+      z-index: 900;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: rgba(18, 24, 38, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .toast.out {
+      animation: toastOut 0.25s ease forwards;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(-10px) scale(0.96); }
+    }
+
+    /* Top Header */
+    .top-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px 18px 12px;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #FFFFFF 20%, var(--mint) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-btn.active {
+      border-color: rgba(74, 222, 128, 0.45);
+      color: var(--lime);
+      background: rgba(74, 222, 128, 0.12);
+    }
+
+    /* Stats Strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 0 18px 14px;
+    }
+
+    .stat-pill {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .stat-pill:active {
+      transform: scale(0.97);
+    }
+
+    .stat-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .stat-icon.fire { background: rgba(245, 158, 11, 0.16); color: var(--amber); }
+    .stat-icon.check { background: rgba(74, 222, 128, 0.16); color: var(--lime); }
+
+    .stat-val {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Views & Transitions */
+    .view {
+      display: none;
+      padding: 0 18px;
+      animation: viewFade 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Glass Card */
+    .glass-card {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-card.accent-lime {
+      border-color: rgba(74, 222, 128, 0.28);
+      background: linear-gradient(155deg, rgba(74, 222, 128, 0.11), rgba(22, 29, 45, 0.85) 55%);
+    }
+
+    .glass-card.accent-amber {
+      border-color: rgba(245, 158, 11, 0.3);
+      background: linear-gradient(155deg, rgba(245, 158, 11, 0.12), rgba(22, 29, 45, 0.85) 55%);
+    }
+
+    .glass-card.accent-purple {
+      border-color: rgba(167, 139, 250, 0.32);
+      background: linear-gradient(155deg, rgba(167, 139, 250, 0.13), rgba(22, 29, 45, 0.85) 55%);
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin: 18px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Week Ribbon */
+    .week-ribbon {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .day-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    .day-chip:active {
+      transform: scale(0.92);
+    }
+
+    .day-chip .d-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .day-chip .d-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin: 6px auto 0;
+      background: var(--text-dim);
+    }
+
+    .day-chip.type-main .d-dot { background: var(--lime); box-shadow: 0 0 8px var(--lime); }
+    .day-chip.type-unload .d-dot { background: var(--mint); }
+    .day-chip.type-yin .d-dot { background: var(--purple); }
+    .day-chip.type-rest .d-dot { background: var(--text-dim); }
+
+    .day-chip.is-today::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .day-chip.selected {
+      background: linear-gradient(180deg, rgba(74, 222, 128, 0.22), rgba(45, 212, 191, 0.1));
+      border-color: var(--lime);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(74, 222, 128, 0.16);
+    }
+
+    .day-chip.selected .d-name {
+      color: #fff;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    .badge.lime { background: rgba(74, 222, 128, 0.16); color: var(--lime); }
+    .badge.mint { background: rgba(45, 212, 191, 0.16); color: var(--mint); }
+    .badge.amber { background: rgba(245, 158, 11, 0.16); color: var(--amber); }
+    .badge.purple { background: rgba(167, 139, 250, 0.18); color: var(--purple); }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--lime), var(--mint));
+      color: #052014;
+      box-shadow: 0 10px 26px rgba(74, 222, 128, 0.26);
+    }
+
+    .btn-purple {
+      background: linear-gradient(135deg, #A78BFA, #818CF8);
+      color: #0F0A24;
+      box-shadow: 0 10px 26px rgba(167, 139, 250, 0.26);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-sm {
+      padding: 9px 12px;
+      font-size: 13px;
+      border-radius: 11px;
+      width: auto;
+    }
+
+    /* SOS Toggle Card */
+    .sos-card {
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      background: rgba(245, 158, 11, 0.07);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .sos-card.active {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--amber);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.15);
+    }
+
+    .sos-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .switch {
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.25s ease;
+    }
+
+    .switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sos-card.active .switch {
+      background: var(--amber);
+    }
+
+    .sos-card.active .switch::after {
+      transform: translateX(20px);
+    }
+
+    .sos-rule {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #FDE68A;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(245, 158, 11, 0.3);
+    }
+
+    /* Equipment Checklist */
+    .equip-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .equip-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .equip-item:active { transform: scale(0.96); }
+
+    .equip-item.checked {
+      background: rgba(74, 222, 128, 0.12);
+      border-color: rgba(74, 222, 128, 0.4);
+      color: var(--lime);
+    }
+
+    .equip-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid var(--text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .equip-item.checked .equip-box {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: #052014;
+      font-weight: 800;
+    }
+
+    /* Workout Tabs (Pills) */
+    .pill-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .pill-scroll::-webkit-scrollbar { display: none; }
+
+    .pill-btn {
+      flex-shrink: 0;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn.active {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: #052014;
+      box-shadow: 0 4px 16px rgba(74, 222, 128, 0.28);
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      margin-bottom: 14px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--lime), var(--mint));
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Smart Timer Widget */
+    .timer-widget {
+      background: linear-gradient(160deg, rgba(22, 29, 45, 0.92), rgba(15, 21, 34, 0.95));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .timer-mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab.active {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .timer-body {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .timer-ring-wrap {
+      position: relative;
+      width: 108px;
+      height: 108px;
+      flex-shrink: 0;
+    }
+
+    .timer-ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 108px;
+      height: 108px;
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 7;
+    }
+
+    .ring-fg {
+      fill: none;
+      stroke: var(--mint);
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-dasharray: 289;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.15s linear, stroke 0.3s ease;
+    }
+
+    .timer-display {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-sub {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .timer-controls {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-chip {
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-chip.active, .preset-chip:active {
+      background: rgba(45, 212, 191, 0.18);
+      border-color: var(--mint);
+      color: var(--mint);
+    }
+
+    .timer-btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Exercise Card */
+    .ex-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .ex-card.completed {
+      border-color: rgba(74, 222, 128, 0.4);
+      background: linear-gradient(160deg, rgba(74, 222, 128, 0.08), rgba(22, 29, 45, 0.8));
+    }
+
+    .ex-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .ex-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .ex-vol {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--mint);
+      background: rgba(45, 212, 191, 0.12);
+      padding: 4px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ex-desc {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .sets-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .set-circles {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .set-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .set-btn:active { transform: scale(0.88); }
+
+    .set-btn.done {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: #052014;
+      transform: scale(1.06);
+      box-shadow: 0 0 14px rgba(74, 222, 128, 0.45);
+    }
+
+    .rest-quick-btn {
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: rgba(45, 212, 191, 0.12);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      color: var(--mint);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .rest-quick-btn:active { transform: scale(0.94); }
+
+    /* Yin Yoga Section */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mood-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mood-btn.active {
+      background: rgba(167, 139, 250, 0.2);
+      border-color: var(--purple);
+      color: #EDE9FE;
+      box-shadow: 0 6px 20px rgba(167, 139, 250, 0.2);
+    }
+
+    .yin-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      margin-bottom: 10px;
+      transition: all 0.3s ease;
+    }
+
+    .yin-card.highlighted {
+      border-color: var(--purple);
+      background: linear-gradient(145deg, rgba(167, 139, 250, 0.18), rgba(22, 29, 45, 0.85));
+      transform: scale(1.015);
+      box-shadow: 0 10px 28px rgba(167, 139, 250, 0.18);
+    }
+
+    /* Breathing Widget */
+    .breath-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0 4px;
+    }
+
+    .breath-stage {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0 16px;
+    }
+
+    .breath-aura {
+      position: absolute;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(167, 139, 250, 0.45), rgba(45, 212, 191, 0.1));
+      filter: blur(8px);
+      transform: scale(1);
+      transition: transform 4s ease-in-out;
+    }
+
+    .breath-circle {
+      position: relative;
+      width: 106px;
+      height: 106px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.32), rgba(45, 212, 191, 0.24));
+      border: 2px solid rgba(167, 139, 250, 0.7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform: scale(1);
+      transition: transform 4s ease-in-out;
+      box-shadow: 0 0 30px rgba(167, 139, 250, 0.25);
+    }
+
+    .breath-phase {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .breath-count {
+      font-size: 12px;
+      color: #DDD6FE;
+      margin-top: 2px;
+    }
+
+    /* Progress & Milestones */
+    .readiness-head {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .milestone-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      margin-bottom: 10px;
+      transition: border-color 0.2s ease;
+    }
+
+    .milestone-item.done {
+      border-color: rgba(74, 222, 128, 0.45);
+      background: rgba(74, 222, 128, 0.07);
+    }
+
+    .ms-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .ms-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .ms-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--lime);
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.6);
+    }
+
+    /* Diary Form */
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .input-field {
+      width: 100%;
+      background: rgba(11, 15, 23, 0.75);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 11px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .input-field:focus {
+      border-color: var(--mint);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .feel-chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .feel-chip.active {
+      background: rgba(74, 222, 128, 0.16);
+      border-color: var(--lime);
+      color: var(--lime);
+    }
+
+    .diary-entry {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .diary-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .diary-del {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .diary-del:hover { color: var(--rose); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      height: calc(var(--nav-height) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: rgba(11, 15, 23, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 500;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      position: relative;
+      transition: color 0.2s ease;
+    }
+
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .nav-item.active {
+      color: var(--lime);
+    }
+
+    .nav-item.active svg {
+      transform: translateY(-2px) scale(1.08);
+    }
+
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 28px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--lime);
+      box-shadow: 0 0 12px var(--lime);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--text-dim);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+  <div class="toast-container" id="toast-container"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div>
+        <h1 class="brand-title">Балансы на руках</h1>
+        <p class="brand-sub">Программа на 4–6 недель: к уверенной какасане, ширшасане и стойке на руках</p>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="sound-toggle" title="Звук таймера" aria-label="Переключить звук">
+          <svg id="sound-icon-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+          <svg id="sound-icon-off" style="display:none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+        </button>
+      </div>
     </header>
 
-    <main class="flex-grow overflow-y-auto no-scrollbar bg-bgBase p-4 pb-28" id="main-scroll">
-        <!-- СЕКЦИЯ СКАНЕРА -->
-        <section id="scanner" class="tab-content active">
-            <div class="mb-4">
-                <h2 class="text-2xl font-bold text-white flex items-center gap-2">DDX Vision <span class="bg-brand text-black text-[9px] px-1.5 py-0.5 rounded font-black">AI Fast</span></h2>
-                <p class="text-sm text-gray-400 mt-1">Определите КБЖУ еды (Работает без VPN).</p>
+    <!-- Stats Strip -->
+    <div class="stats-strip">
+      <div class="stat-pill" onclick="switchTab('progress')">
+        <div class="stat-icon fire">🔥</div>
+        <div>
+          <div class="stat-val" id="streak-val">0 дн.</div>
+          <div class="stat-lbl">Серия без пропусков</div>
+        </div>
+      </div>
+      <div class="stat-pill" onclick="switchTab('progress')">
+        <div class="stat-icon check">✨</div>
+        <div>
+          <div class="stat-val" id="total-workouts-val">0</div>
+          <div class="stat-lbl">Тренировок всего</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: ГРАФИК ==================== -->
+    <section class="view active" id="view-schedule">
+      <div class="section-title" style="margin-top:4px;">
+        <span>Недельный график (режим 5/2)</span>
+        <span id="today-label" style="color:var(--mint); font-size:11px;">Сегодня</span>
+      </div>
+
+      <div class="week-ribbon" id="week-ribbon"></div>
+
+      <!-- Selected Day Hero Card -->
+      <div class="glass-card accent-lime" id="day-hero-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <span class="badge lime" id="hero-shift-badge">Выходной</span>
+          <span class="badge" id="hero-time-badge">⏱ 15–20 мин</span>
+        </div>
+        <h2 class="font-display" id="hero-title" style="font-size:20px; font-weight:800; margin-bottom:8px;">День А: Баланс на руках</h2>
+        <p id="hero-desc" style="font-size:13.5px; line-height:1.5; color:var(--text-muted); margin-bottom:16px;"></p>
+        <button class="btn btn-primary" id="hero-start-btn">
+          <span>Начать тренировку</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        </button>
+      </div>
+
+      <!-- SOS Toggle -->
+      <div class="sos-card" id="sos-toggle-card" onclick="toggleSOS()">
+        <div class="sos-header">
+          <div>
+            <div style="font-size:13.5px; font-weight:700; color:#FCD34D;">🛟 SOS: устали кисти или тяжёлая смена</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Бережно заменить день на 10-мин разгрузку</div>
+          </div>
+          <div class="switch"></div>
+        </div>
+        <div class="sos-rule" id="sos-rule-box" style="display:none;">
+          <strong>Главное правило программы:</strong> Баланс — это навык нервной системы, а не тренировка «до отказа». Заканчивай каждый подход с запасом сил. Сегодня кисти отдыхают — работаем мягко без упора в запястья.
+        </div>
+      </div>
+
+      <!-- Equipment Checklist -->
+      <div class="section-title">
+        <span>Инвентарь перед стартом</span>
+        <span id="equip-count" style="color:var(--lime); font-size:11px;">0/4</span>
+      </div>
+      <div class="equip-grid" id="equip-grid"></div>
+    </section>
+
+    <!-- ==================== TAB 2: ТРЕНИРОВКА ==================== -->
+    <section class="view" id="view-workout">
+      <!-- Workout Type Pills -->
+      <div class="pill-scroll" id="workout-pills">
+        <button class="pill-btn" data-w="warmup">Разминка (3–4 мин)</button>
+        <button class="pill-btn active" data-w="dayA">День А</button>
+        <button class="pill-btn" data-w="dayB">День Б</button>
+        <button class="pill-btn" data-w="unload">Разгрузка</button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="workout-subtitle">День А: Баланс на руках</span>
+          <span id="workout-progress-text" style="color:var(--lime); font-weight:700;">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="workout-progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Smart Timer & Stopwatch Widget -->
+      <div class="timer-widget">
+        <div class="timer-mode-switch">
+          <button class="mode-tab active" id="mode-timer-btn" onclick="setTimerMode('timer')">⏱ Таймер</button>
+          <button class="mode-tab" id="mode-sw-btn" onclick="setTimerMode('stopwatch')">⚡ Секундомер</button>
+        </div>
+
+        <div class="timer-body">
+          <div class="timer-ring-wrap">
+            <svg viewBox="0 0 100 100">
+              <circle class="ring-bg" cx="50" cy="50" r="46"></circle>
+              <circle class="ring-fg" id="timer-ring" cx="50" cy="50" r="46"></circle>
+            </svg>
+            <div class="timer-display">
+              <span id="timer-text">01:00</span>
+              <span class="timer-sub" id="timer-sub-lbl">отдых</span>
+            </div>
+          </div>
+
+          <div class="timer-controls">
+            <div class="preset-row" id="timer-presets">
+              <button class="preset-chip" onclick="selectPreset(15, 'удержание')">15с</button>
+              <button class="preset-chip" onclick="selectPreset(20, 'удержание')">20с</button>
+              <button class="preset-chip" onclick="selectPreset(30, 'удержание')">30с</button>
+              <button class="preset-chip active" onclick="selectPreset(60, 'отдых')">60с отдых</button>
+              <button class="preset-chip" onclick="selectPreset(120, 'шавасана')">2м шавасана</button>
             </div>
 
-            <div class="relative w-full h-80 bg-zinc-900 rounded-2xl overflow-hidden border border-borderSubtle flex flex-col items-center justify-center mb-6" id="camera-container">
-                <video id="camera-feed" class="absolute inset-0 w-full h-full object-cover hidden" autoplay playsinline></video>
-                <img id="preview-image" class="absolute inset-0 w-full h-full object-cover hidden" />
-                <canvas id="camera-canvas" class="hidden"></canvas>
-                
-                <div id="camera-status" class="z-10 flex flex-col items-center text-center p-4">
-                    <i class="fa-solid fa-camera text-4xl text-gray-500 mb-2"></i>
-                    <p class="text-sm text-gray-400" id="camera-status-text">Готов к работе</p>
-                    <label class="mt-4 bg-bgInput text-brand border border-brand/30 px-4 py-2 rounded-lg text-sm font-bold cursor-pointer">
-                        <i class="fa-solid fa-image mr-2"></i> Загрузить фото
-                        <input type="file" id="file-upload" accept="image/*" class="hidden" onchange="handleFileUpload(event)">
-                    </label>
-                </div>
-
-                <div class="camera-frame relative w-3/4 h-3/4 flex items-center justify-center z-10 pointer-events-none" id="focus-frame">
-                    <div class="camera-frame-inner absolute inset-0"></div>
-                </div>
+            <div id="sw-hint" style="display:none; font-size:12px; color:var(--text-muted); line-height:1.35;">
+              Замерь рекорд в какасане с точностью до 0.1 сек и сохрани в дневник.
             </div>
 
-            <div id="ai-error-msg" class="hidden mb-4 bg-red-500/10 border border-red-500/30 text-red-400 p-3 rounded-xl text-sm font-medium"></div>
+            <div class="timer-btn-row">
+              <button class="btn btn-primary btn-sm" id="timer-start-btn" onclick="toggleTimer()" style="flex:1;">Старт</button>
+              <button class="btn btn-ghost btn-sm" onclick="resetTimer()">Сброс</button>
+            </div>
 
-            <button id="btn-scan" onclick="captureAndAnalyze()" class="w-full bg-brand text-black font-black text-lg py-4 rounded-xl active:scale-95 transition">
-                <span id="btn-scan-text"><i class="fa-solid fa-expand"></i> АНАЛИЗИРОВАТЬ</span>
+            <button class="btn btn-ghost btn-sm" id="sw-save-record-btn" style="display:none; width:100%; border-color:rgba(74,222,128,0.4); color:var(--lime);" onclick="saveStopwatchRecord()">
+              📝 Записать рекорд в дневник
             </button>
+          </div>
+        </div>
+      </div>
 
-            <!-- Результат -->
-            <div id="scan-result-card" class="mt-6 bg-bgCard rounded-2xl border border-brand/50 p-5 hidden">
-                <div class="flex items-start gap-3 mb-3">
-                    <div class="w-10 h-10 rounded-full bg-brand flex items-center justify-center text-black"><i class="fa-solid fa-check"></i></div>
-                    <div><h3 class="font-bold text-white text-lg">Распознано:</h3><p class="text-gray-300 text-sm" id="res-food-name">-</p></div>
-                </div>
-                <div class="grid grid-cols-4 gap-2 mt-4">
-                    <div class="col-span-4 bg-bgInput rounded-lg p-3 text-center border border-borderSubtle mb-1">
-                        <p class="text-[10px] text-gray-400 uppercase">Калории</p>
-                        <p class="text-2xl font-black text-white"><span id="res-food-cals">-</span> <span class="text-sm text-brand">ккал</span></p>
-                    </div>
-                    <div class="bg-blue-500/10 rounded border border-blue-500/30 p-2 text-center"><p class="text-[9px] text-blue-400">Белки</p><p class="font-bold"><span id="res-food-pro">-</span></p></div>
-                    <div class="bg-yellow-500/10 rounded border border-yellow-500/30 p-2 text-center"><p class="text-[9px] text-yellow-500">Жиры</p><p class="font-bold"><span id="res-food-fat">-</span></p></div>
-                    <div class="bg-brandLight rounded border border-brand/30 p-2 text-center col-span-2"><p class="text-[9px] text-brand">Углеводы</p><p class="font-bold"><span id="res-food-carb">-</span></p></div>
-                </div>
-                <button onclick="resetScanner()" class="w-full mt-4 bg-bgInput text-gray-300 font-medium py-3 rounded-lg hover:bg-zinc-800">Сбросить</button>
+      <!-- Exercise List -->
+      <div id="exercise-list"></div>
+
+      <button class="btn btn-primary" style="margin-top:8px;" onclick="finishWorkout()">
+        🎉 Завершить тренировку
+      </button>
+    </section>
+
+    <!-- ==================== TAB 3: ИНЬ-ЙОГА ==================== -->
+    <section class="view" id="view-yin">
+      <div class="glass-card accent-purple">
+        <div style="display:flex; gap:10px; align-items:flex-start;">
+          <span style="font-size:20px;">🌙</span>
+          <div>
+            <div style="font-size:14px; font-weight:700; color:#EDE9FE; margin-bottom:4px;">Важное правило Инь-йоги</div>
+            <p style="font-size:12.5px; line-height:1.45; color:#C4B5FD;">
+              Инь-йогу лучше делать вечером перед сном или в дни разгрузки, <strong>но не перед тренировкой на балансы</strong> (после глубокого расслабления сложнее держать жёсткий корпус).
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">Что сейчас нужно телу?</div>
+      <div class="mood-grid" id="mood-grid">
+        <button class="mood-btn" data-yin="0">🚀 Буст для стоек</button>
+        <button class="mood-btn" data-yin="1">🦋 Таз и шпагат</button>
+        <button class="mood-btn" data-yin="2">😮‍💨 После смены</button>
+        <button class="mood-btn" data-yin="3">🤲 После балансов</button>
+      </div>
+
+      <div id="yin-cards-list"></div>
+
+      <!-- 2-minute Shavasana & Breathing Widget -->
+      <div class="glass-card accent-purple" style="margin-top:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h3 class="font-display" style="font-size:16px; font-weight:800;">2 минуты шавасаны и дыхания</h3>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Вдох 4с • Задержка 2с • Выдох 6с</p>
+          </div>
+          <span class="badge purple" id="breath-total-time">02:00</span>
+        </div>
+
+        <div class="breath-box">
+          <div class="breath-stage">
+            <div class="breath-aura" id="breath-aura"></div>
+            <div class="breath-circle" id="breath-circle">
+              <div class="breath-phase" id="breath-phase">Готов</div>
+              <div class="breath-count" id="breath-count">4–2–6</div>
             </div>
-        </section>
-    </main>
+          </div>
+          <div style="display:flex; gap:10px; width:100%;">
+            <button class="btn btn-purple btn-sm" id="breath-toggle-btn" onclick="toggleBreathing()" style="flex:1;">Начать дыхание</button>
+            <button class="btn btn-ghost btn-sm" onclick="resetBreathing()">Сброс</button>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <script>
-        let stream = null;
-        let currentImageBase64 = null;
+    <!-- ==================== TAB 4: ПРОГРЕСС ==================== -->
+    <section class="view" id="view-progress">
+      <!-- Readiness Card -->
+      <div class="glass-card accent-lime">
+        <div class="readiness-head">
+          <div class="timer-ring-wrap" style="width:86px; height:86px;">
+            <svg viewBox="0 0 100 100" style="width:86px; height:86px;">
+              <circle class="ring-bg" cx="50" cy="50" r="44"></circle>
+              <circle class="ring-fg" id="readiness-ring" cx="50" cy="50" r="44" style="stroke:var(--lime); stroke-dasharray:276.46; stroke-dashoffset:276.46;"></circle>
+            </svg>
+            <div class="timer-display" style="font-size:18px;">
+              <span id="readiness-pct">0%</span>
+            </div>
+          </div>
+          <div>
+            <h2 class="font-display" style="font-size:17px; font-weight:800;">Готовность к стойке у стены</h2>
+            <p style="font-size:12px; color:var(--text-muted); line-height:1.4; margin-top:4px;">
+              Закрой 4 ориентира за 4–6 недель — и тело будет готово к вертикальной стойке и отрыву пяток.
+            </p>
+          </div>
+        </div>
+      </div>
 
-        window.onload = async function() {
-            try {
-                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-                document.getElementById('camera-feed').srcObject = stream;
-                document.getElementById('camera-feed').classList.remove('hidden');
-                document.getElementById('camera-status').classList.add('hidden');
-            } catch (err) {
-                console.log("Камера недоступна:", err);
-            }
+      <div id="milestones-list"></div>
+
+      <!-- Diary Section -->
+      <div class="section-title">
+        <span>Дневник тренировок</span>
+        <span style="font-size:11px; color:var(--text-muted);">Цифры = лучший мотиватор</span>
+      </div>
+
+      <div class="glass-card">
+        <div class="form-grid">
+          <div class="form-row-2">
+            <input type="date" class="input-field" id="diary-date" />
+            <select class="input-field" id="diary-type">
+              <option value="День А">День А</option>
+              <option value="День Б">День Б</option>
+              <option value="Разгрузка">Разгрузка</option>
+              <option value="Инь-йога">Инь-йога</option>
+            </select>
+          </div>
+          <input type="text" class="input-field" id="diary-result" placeholder="Главный результат (напр. Какасана 8, 9, 7 сек)" />
+          <input type="text" class="input-field" id="diary-notes" placeholder="Ощущения в кистях и теле..." />
+
+          <div class="chip-row" id="feel-chips">
+            <button type="button" class="feel-chip" onclick="toggleFeelChip(this)">Кисти супер ✨</button>
+            <button type="button" class="feel-chip" onclick="toggleFeelChip(this)">Запас сил 💪</button>
+            <button type="button" class="feel-chip" onclick="toggleFeelChip(this)">Усталость 🌙</button>
+            <button type="button" class="feel-chip" onclick="toggleFeelChip(this)">Новый рекорд 🔥</button>
+          </div>
+
+          <button class="btn btn-primary" onclick="addDiaryEntry()">Сохранить запись</button>
+        </div>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="pill-scroll" id="diary-filter-pills" style="margin-top:6px;">
+        <button class="pill-btn active" data-f="all" onclick="setDiaryFilter('all', this)">Все</button>
+        <button class="pill-btn" data-f="День А" onclick="setDiaryFilter('День А', this)">День А</button>
+        <button class="pill-btn" data-f="День Б" onclick="setDiaryFilter('День Б', this)">День Б</button>
+        <button class="pill-btn" data-f="Разгрузка" onclick="setDiaryFilter('Разгрузка', this)">Разгрузка</button>
+        <button class="pill-btn" data-f="Инь-йога" onclick="setDiaryFilter('Инь-йога', this)">Инь-йога</button>
+      </div>
+
+      <div id="diary-list"></div>
+    </section>
+  </div>
+
+  <!-- Fixed Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="schedule" onclick="switchTab('schedule')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+      <span>График</span>
+    </button>
+    <button class="nav-item" data-tab="workout" onclick="switchTab('workout')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+      <span>Тренировка</span>
+    </button>
+    <button class="nav-item" data-tab="yin" onclick="switchTab('yin')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      <span>Инь-йога</span>
+    </button>
+    <button class="nav-item" data-tab="progress" onclick="switchTab('progress')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+      <span>Прогресс</span>
+    </button>
+  </nav>
+
+  <script>
+    /* ============================================================
+       1. TELEGRAM WEBAPP SDK & HAPTICS
+       ============================================================ */
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        if (tg.setHeaderColor) tg.setHeaderColor('#0B0F17');
+        if (tg.setBackgroundColor) tg.setBackgroundColor('#0B0F17');
+      } catch (e) {}
+    }
+
+    function haptic(type = 'light') {
+      if (!tg || !tg.HapticFeedback) return;
+      try {
+        if (type === 'success' || type === 'warning' || type === 'error') {
+          tg.HapticFeedback.notificationOccurred(type);
+        } else {
+          tg.HapticFeedback.impactOccurred(type);
+        }
+      } catch (e) {}
+    }
+
+    /* ============================================================
+       2. WEB AUDIO API (SOFT CHIMES)
+       ============================================================ */
+    let audioCtx = null;
+    function playTone(freq = 528, duration = 0.25, type = 'sine', vol = 0.12) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(vol, audioCtx.currentTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playSuccessChord() {
+      playTone(523.25, 0.28, 'sine', 0.11);
+      setTimeout(() => playTone(659.25, 0.28, 'sine', 0.11), 110);
+      setTimeout(() => playTone(783.99, 0.45, 'sine', 0.13), 220);
+    }
+
+    /* ============================================================
+       3. PROGRAM DATA (STRICTLY FROM PDF)
+       ============================================================ */
+    const WEEK_SCHEDULE = [
+      {
+        key: 1, short: 'Пн', shift: 'выходной', type: 'unload', targetTab: 'workout', targetWorkout: 'unload',
+        title: 'Разгрузка + Инь-йога', time: '10–15 мин',
+        desc: 'Восстановление после 5 смен. Кор без упора в кисти и спокойная растяжка для плеч, таза и ног.'
+      },
+      {
+        key: 2, short: 'Вт', shift: 'выходной', type: 'main', targetTab: 'workout', targetWorkout: 'dayA',
+        title: 'День А: Баланс на руках', time: '15–20 мин',
+        desc: 'Главный день на свежие силы: какасана (рекорды и видео для контроля), уголок, плечи и кор.'
+      },
+      {
+        key: 3, short: 'Ср', shift: 'лёгкая смена', type: 'unload', targetTab: 'workout', targetWorkout: 'unload',
+        title: 'День разгрузки', time: '10 мин',
+        desc: 'Кисти отдыхают после вторника. Поддерживаем кор и мобильность плеч без нагрузки на запястья.'
+      },
+      {
+        key: 4, short: 'Чт', shift: 'лёгкая смена', type: 'main', targetTab: 'workout', targetWorkout: 'dayB',
+        title: 'День Б: Перевёрнутый контроль', time: '15–20 мин',
+        desc: 'Дельфин / ширшасана у стены и заход лицом к стене перед интенсивными сменами.'
+      },
+      {
+        key: 5, short: 'Пт', shift: 'интенсив', type: 'yin', targetTab: 'yin', targetWorkout: null,
+        title: 'Отдых (или Инь-йога)', time: '0–10 мин',
+        desc: 'Никаких стоек и балансов. Только если хочется выдохнуть вечером — мягкая инь-йога на поясницу и стопы.'
+      },
+      {
+        key: 6, short: 'Сб', shift: 'интенсив', type: 'rest', targetTab: 'yin', targetWorkout: null,
+        title: 'Полный отдых', time: '0–5 мин',
+        desc: 'Законный отдых без обязательств. По желанию — 2 минуты шавасаны перед сном.'
+      },
+      {
+        key: 0, short: 'Вс', shift: 'лёгкая смена', type: 'main', targetTab: 'workout', targetWorkout: 'dayA',
+        title: 'День А: Баланс на руках', time: '15–20 мин',
+        desc: 'Кисти отдохнули 2 дня — отличное время закрепить какасану. По желанию можно чередовать с Днём Б.'
+      }
+    ];
+
+    const EQUIPMENT = [
+      { id: 'mat', label: 'Коврик', icon: '🧘' },
+      { id: 'pillow', label: 'Подушка для страховки', icon: '🛋️' },
+      { id: 'wall', label: 'Стена', icon: '🧱' },
+      { id: 'sofa', label: 'Край дивана', icon: '🪑' }
+    ];
+
+    const WORKOUTS = {
+      warmup: {
+        name: 'Обязательная разминка (3–4 мин)',
+        diaryType: 'Разгрузка',
+        exercises: [
+          { id: 'w1', title: '1. Круги кистями в замке и в кулаках', vol: '10–12 в каждую сторону', sets: 2, rest: 15,
+            desc: 'По 10–12 вращений в каждую сторону, плавно разогревая суставы.' },
+          { id: 'w2', title: '2. Перекаты на четвереньках', vol: '10–12 раз × 2 положения', sets: 2, rest: 15,
+            desc: 'Ладони под плечами, мягко переноси вес вперёд-назад и влево-вправо (10–12 раз), затем аккуратно разверни пальцы в стороны и повтори.' },
+          { id: 'w3', title: '3. «Кошка-корова»', vol: '8–10 повторений', sets: 1, rest: 15,
+            desc: '8–10 плавных прогибов и округлений спины, особенно акцентируя выталкивание лопаток вверх.' },
+          { id: 'w4', title: '4. Круги плечами', vol: '10 назад + 10 вперёд', sets: 1, rest: 15,
+            desc: 'По 10 широких вращений назад и вперёд, чтобы включить верх спины.' }
+        ]
+      },
+      dayA: {
+        name: 'День А: Баланс на руках (15–20 мин • отдых 1 мин)',
+        diaryType: 'День А',
+        exercises: [
+          { id: 'a1', title: '1. Какасана с подушкой', vol: '3–4 × 5–15 сек', sets: 4, rest: 60,
+            desc: 'Подушка лежит в 10–15 см перед руками, взгляд на её дальний край. Плавный выход с носков без прыжка. Сразу подтягивай пятки высоко к ягодицам, тяни носки и активно отталкивайся ладонями от пола, округляя спину.' },
+          { id: 'a2', title: '2. Стойка уголком (ноги на диване)', vol: '3 × 15–30 сек', sets: 3, rest: 60,
+            desc: 'Стопы на краю дивана или стула, ладони на полу, корпус и руки стремятся в одну вертикальную линию (таз строго над плечами). Активно толкай пол вниз, закрывая плечами уши.' },
+          { id: 'a3', title: '3. Лопаточные отжимания в планке', vol: '3 × 8–12 раз', sets: 3, rest: 60,
+            desc: 'Встань в планку на прямых руках. Не сгибая локти, своди лопатки вместе и максимально выталкивай верх спины к потолку. Укрепляет плечи именно для удержания стойки.' },
+          { id: 'a4', title: '4. Лодочка на спине (Hollow Body)', vol: '3 × 20–30 сек', sets: 3, rest: 60,
+            desc: 'Лёжа на спине, плотно прижми поясницу к коврику (без щели), приподними лопатки и ноги. Если поясница отрывается — согни колени ближе к груди.' }
+        ]
+      },
+      dayB: {
+        name: 'День Б: Перевёрнутый контроль (15–20 мин)',
+        diaryType: 'День Б',
+        exercises: [
+          { id: 'b1', title: '1. Дельфин и выход в ширшасану у стены', vol: '5–7 мин попыток', sets: 4, rest: 60,
+            desc: 'Стойка на предплечьях (как собака мордой вниз на локтях). Подходи стопами ближе к локтям, пока таз не встанет над плечами. Если комфортно, мягко подтяни колени к груди в группировку без прыжка (80% веса в предплечьях, не в шее).' },
+          { id: 'b2', title: '2. Заход лицом к стене (Wall Walk)', vol: '3 × 15–25 сек', sets: 3, rest: 60,
+            desc: 'Из упора лёжа ногами к стене шагай стопами вверх по стене, а руками подходи чуть ближе к ней на комфортный угол (не обязательно вертикально). Живот и ягодицы сжаты, поясница не прогибается. Спокойно спустись обратно шагами.' },
+          { id: 'b3', title: '3. Планка с подкрученным тазом', vol: '3 × 25–30 сек', sets: 3, rest: 60,
+            desc: 'Классическая планка на предплечьях или ладонях. Подкрути копчик под себя, сожми ягодицы и пресс, активно выталкивай пол. Это та самая «струна», которая держит стойку на руках.' },
+          { id: 'b4', title: '4. Заминка и шавасана', vol: '3–4 минуты', sets: 1, rest: 120,
+            desc: 'Мягко встряхни кисти, потяни плечи и шею, затем полежи 2 минуты на спине с полностью расслабленным телом.' }
+        ]
+      },
+      unload: {
+        name: 'День разгрузки: без нагрузки на запястья (10 мин)',
+        diaryType: 'Разгрузка',
+        exercises: [
+          { id: 'u1', title: '1. Бакасана на спине', vol: '3 × 20–30 сек', sets: 3, rest: 30,
+            desc: 'Лёжа на спине, поясница прижата к полу. Подтяни колени максимально высоко к подмышкам, соедини большие пальцы ног, руки вытяни вверх в потолок, слегка приподняв лопатки. Точная имитация баланса без веса на руках.' },
+          { id: 'u2', title: '2. Поза дельфина', vol: '2–3 × 25–30 сек', sets: 3, rest: 30,
+            desc: 'Опора на предплечья, таз тянется вверх и назад, пятки стремятся к полу. Отлично вытягивает заднюю поверхность ног и укрепляет плечи с нулевой нагрузкой на кисти.' },
+          { id: 'u3', title: '3. Поза щенка (Анахатасана)', vol: '1–2 × 40–60 сек', sets: 2, rest: 30,
+            desc: 'Стоя на коленях, вытяни руки далеко вперёд по коврику и мягко опускай грудную клетку к полу (таз остаётся строго над коленями). Раскрывает плечи для ровной стойки.' },
+          { id: 'u4', title: '4. Сброс напряжения с кистей', vol: '1–2 минуты', sets: 1, rest: 30,
+            desc: 'Лёгкое стряхивание рук, мягкие круги в кулаках и аккуратное вытяжение тыльной стороны ладони другой рукой (без упора в пол).' }
+        ]
+      }
+    };
+
+    const YIN_FOCUSES = [
+      {
+        pair: 'Грудь и плечи + Задняя поверхность бёдер',
+        tag: 'Главный буст для стоек',
+        desc: 'Раскрывает плечи под ровную вертикаль и мягко убирает тугость ног (поможет и с собакой мордой вниз).'
+      },
+      {
+        pair: 'Таз + Мышцы-сгибатели бёдер',
+        tag: 'Для удовольствия и шпагата',
+        desc: 'Любимые голубь и ящерица, свобода в тазобедренных суставах для высокого подтягивания коленей.'
+      },
+      {
+        pair: 'Поясница + Стопы и лодыжки',
+        tag: 'После интенсивной смены',
+        desc: 'Снимает усталость со спины и ног (идеально в пятницу или понедельник), улучшает глубокий присед.'
+      },
+      {
+        pair: 'Грудь и плечи + Руки',
+        tag: 'После дней с балансами',
+        desc: 'Бережно расслабляет плечи, трицепсы и предплечья, если на следующий день чувствуется приятная тяжесть.'
+      }
+    ];
+
+    const MILESTONES = [
+      { id: 'm1', title: '1. Какасана (12–15 сек)', desc: 'Уверенное удержание 12–15 секунд без страха упасть вперёд и без дискомфорта в руках.' },
+      { id: 'm2', title: '2. Стойка уголком с ногами на диване', desc: '3 подхода по 30 секунд с прямыми руками и активными плечами.' },
+      { id: 'm3', title: '3. Лодочка (Hollow Body)', desc: '30 секунд с полностью прижатой к коврику поясницей.' },
+      { id: 'm4', title: '4. Заход лицом к стене', desc: 'Спокойное удержание под высоким углом 20–30 секунд с ровной спиной и контролируемым спуском.' }
+    ];
+
+    /* ============================================================
+       4. STATE & LOCALSTORAGE
+       ============================================================ */
+    const STORAGE_KEY = 'calisthenics_handbalance_tma_v1';
+    const defaultState = {
+      soundOn: true,
+      sosMode: false,
+      streak: 0,
+      lastWorkoutDate: null,
+      totalWorkouts: 0,
+      equipment: {},
+      completedSets: {}, // { 'a1': [true, false, ...] }
+      milestones: { m1: 0, m2: 0, m3: 0, m4: 0 },
+      diary: []
+    };
+
+    let state = loadState();
+    let selectedDayKey = new Date().getDay();
+    let currentWorkoutKey = 'dayA';
+    let selectedYinIdx = null;
+    let diaryFilter = 'all';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    /* ============================================================
+       5. NAVIGATION & TOASTS
+       ============================================================ */
+    function switchTab(tabId) {
+      haptic('light');
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      const view = document.getElementById('view-' + tabId);
+      const nav = document.querySelector(`.nav-item[data-tab="${tabId}"]`);
+      if (view) view.classList.add('active');
+      if (nav) nav.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(msg, icon = '✨') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('out');
+        setTimeout(() => el.remove(), 260);
+      }, 2700);
+    }
+
+    /* ============================================================
+       6. TAB 1: SCHEDULE, SOS & EQUIPMENT
+       ============================================================ */
+    function renderStats() {
+      document.getElementById('streak-val').textContent = `${state.streak} дн.`;
+      document.getElementById('total-workouts-val').textContent = state.totalWorkouts;
+      const btn = document.getElementById('sound-toggle');
+      btn.classList.toggle('active', state.soundOn);
+      document.getElementById('sound-icon-on').style.display = state.soundOn ? 'block' : 'none';
+      document.getElementById('sound-icon-off').style.display = state.soundOn ? 'none' : 'block';
+    }
+
+    document.getElementById('sound-toggle').addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      saveState();
+      renderStats();
+      haptic('light');
+      if (state.soundOn) playTone(660, 0.14);
+      showToast(state.soundOn ? 'Звук таймера включён' : 'Звук выключен', state.soundOn ? '🔊' : '🔇');
+    });
+
+    function renderWeekRibbon() {
+      const todayKey = new Date().getDay();
+      const ribbon = document.getElementById('week-ribbon');
+      ribbon.innerHTML = '';
+
+      WEEK_SCHEDULE.forEach(d => {
+        const chip = document.createElement('button');
+        chip.className = `day-chip type-${d.type} ${d.key === todayKey ? 'is-today' : ''} ${d.key === selectedDayKey ? 'selected' : ''}`;
+        chip.innerHTML = `<div class="d-name">${d.short}</div><div class="d-dot"></div>`;
+        chip.onclick = () => {
+          selectedDayKey = d.key;
+          haptic('light');
+          renderWeekRibbon();
+          renderDayHero();
         };
+        ribbon.appendChild(chip);
+      });
 
-        function stopCamera() {
-            if (stream) { stream.getTracks().forEach(track => track.stop()); stream = null; }
-            document.getElementById('camera-feed').classList.add('hidden');
+      const isToday = selectedDayKey === todayKey;
+      const selObj = WEEK_SCHEDULE.find(d => d.key === selectedDayKey);
+      document.getElementById('today-label').textContent = isToday ? `Сегодня • ${selObj.short}` : `Выбран день: ${selObj.short}`;
+    }
+
+    function renderDayHero() {
+      const day = WEEK_SCHEDULE.find(d => d.key === selectedDayKey);
+      const card = document.getElementById('day-hero-card');
+      const shiftBadge = document.getElementById('hero-shift-badge');
+      const timeBadge = document.getElementById('hero-time-badge');
+      const titleEl = document.getElementById('hero-title');
+      const descEl = document.getElementById('hero-desc');
+      const startBtn = document.getElementById('hero-start-btn');
+
+      const sosActive = state.sosMode && day.type === 'main';
+
+      card.className = 'glass-card ' + (sosActive ? 'accent-amber' : day.type === 'yin' || day.type === 'rest' ? 'accent-purple' : 'accent-lime');
+      shiftBadge.className = 'badge ' + (sosActive ? 'amber' : day.type === 'yin' || day.type === 'rest' ? 'purple' : 'lime');
+      shiftBadge.textContent = sosActive ? 'SOS-режим активен' : day.shift;
+
+      if (sosActive) {
+        timeBadge.textContent = '⏱ 10 мин';
+        titleEl.textContent = 'День разгрузки (вместо основного)';
+        descEl.textContent = 'Кисти отдыхают. Поддерживаем кор и мобильность плеч без нагрузки на запястья — бережно и с запасом сил.';
+        startBtn.innerHTML = '<span>Перейти к разгрузке</span><span>🌿</span>';
+        startBtn.onclick = () => {
+          selectWorkout('unload');
+          switchTab('workout');
+        };
+      } else {
+        timeBadge.textContent = '⏱ ' + day.time;
+        titleEl.textContent = day.title;
+        descEl.textContent = day.desc;
+        if (day.targetTab === 'yin') {
+          startBtn.innerHTML = '<span>Открыть Инь-йогу и шавасану</span><span>🌙</span>';
+          startBtn.onclick = () => switchTab('yin');
+        } else {
+          startBtn.innerHTML = '<span>Начать тренировку</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>';
+          startBtn.onclick = () => {
+            selectWorkout(day.targetWorkout);
+            switchTab('workout');
+          };
+        }
+      }
+
+      // SOS UI sync
+      const sosCard = document.getElementById('sos-toggle-card');
+      sosCard.classList.toggle('active', state.sosMode);
+      document.getElementById('sos-rule-box').style.display = state.sosMode ? 'block' : 'none';
+    }
+
+    function toggleSOS() {
+      state.sosMode = !state.sosMode;
+      saveState();
+      haptic('medium');
+      renderDayHero();
+      if (state.sosMode) {
+        showToast('Включён бережный режим разгрузки', '🛟');
+      } else {
+        showToast('Возврат к основному графику', '💪');
+      }
+    }
+
+    function renderEquipment() {
+      const grid = document.getElementById('equip-grid');
+      grid.innerHTML = '';
+      let checkedCount = 0;
+
+      EQUIPMENT.forEach(item => {
+        const isChecked = !!state.equipment[item.id];
+        if (isChecked) checkedCount++;
+        const el = document.createElement('div');
+        el.className = `equip-item ${isChecked ? 'checked' : ''}`;
+        el.innerHTML = `
+          <div class="equip-box">${isChecked ? '✓' : ''}</div>
+          <span>${item.icon} ${item.label}</span>
+        `;
+        el.onclick = () => {
+          state.equipment[item.id] = !state.equipment[item.id];
+          saveState();
+          haptic('light');
+          renderEquipment();
+        };
+        grid.appendChild(el);
+      });
+
+      document.getElementById('equip-count').textContent = `${checkedCount}/${EQUIPMENT.length}`;
+    }
+
+    /* ============================================================
+       7. TAB 2: WORKOUT PLAYER & SMART TIMER / STOPWATCH
+       ============================================================ */
+    document.querySelectorAll('#workout-pills .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        selectWorkout(btn.dataset.w);
+      });
+    });
+
+    function selectWorkout(key) {
+      currentWorkoutKey = key;
+      document.querySelectorAll('#workout-pills .pill-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.w === key);
+      });
+      renderWorkout();
+    }
+
+    function renderWorkout() {
+      const w = WORKOUTS[currentWorkoutKey];
+      document.getElementById('workout-subtitle').textContent = w.name;
+      const list = document.getElementById('exercise-list');
+      list.innerHTML = '';
+
+      let totalSets = 0;
+      let doneSets = 0;
+
+      w.exercises.forEach(ex => {
+        if (!state.completedSets[ex.id] || state.completedSets[ex.id].length !== ex.sets) {
+          state.completedSets[ex.id] = Array(ex.sets).fill(false);
+        }
+        const arr = state.completedSets[ex.id];
+        const exDoneCount = arr.filter(Boolean).length;
+        totalSets += ex.sets;
+        doneSets += exDoneCount;
+
+        const card = document.createElement('div');
+        card.className = `ex-card ${exDoneCount === ex.sets ? 'completed' : ''}`;
+
+        let circlesHtml = '';
+        for (let i = 0; i < ex.sets; i++) {
+          circlesHtml += `<button class="set-btn ${arr[i] ? 'done' : ''}" onclick="toggleSet('${ex.id}', ${i}, ${ex.rest})">${arr[i] ? '✓' : i + 1}</button>`;
         }
 
-        function handleFileUpload(event) {
-            const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    currentImageBase64 = e.target.result;
-                    document.getElementById('preview-image').src = currentImageBase64;
-                    document.getElementById('preview-image').classList.remove('hidden');
-                    document.getElementById('camera-status').classList.add('hidden');
-                    stopCamera();
-                };
-                reader.readAsDataURL(file);
+        card.innerHTML = `
+          <div class="ex-head">
+            <div class="ex-title">${ex.title}</div>
+            <span class="ex-vol">${ex.vol}</span>
+          </div>
+          <p class="ex-desc">${ex.desc}</p>
+          <div class="sets-bar">
+            <div class="set-circles">${circlesHtml}</div>
+            <button class="rest-quick-btn" onclick="startQuickRest(${ex.rest})">⏱ Отдых ${ex.rest}с</button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      const pct = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
+      document.getElementById('workout-progress-text').textContent = `${pct}%`;
+      document.getElementById('workout-progress-fill').style.width = `${pct}%`;
+    }
+
+    function toggleSet(exId, idx, restSec) {
+      state.completedSets[exId][idx] = !state.completedSets[exId][idx];
+      const nowDone = state.completedSets[exId][idx];
+      saveState();
+      haptic(nowDone ? 'medium' : 'light');
+      if (nowDone) playTone(587.33, 0.12, 'sine', 0.08);
+      renderWorkout();
+    }
+
+    function startQuickRest(sec) {
+      haptic('light');
+      setTimerMode('timer');
+      selectPreset(sec, sec >= 120 ? 'шавасана' : 'отдых');
+      if (!timerRunning) toggleTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function finishWorkout() {
+      const w = WORKOUTS[currentWorkoutKey];
+      // Reset sets for next time
+      w.exercises.forEach(ex => {
+        state.completedSets[ex.id] = Array(ex.sets).fill(false);
+      });
+
+      // Update streak & total
+      const todayStr = new Date().toISOString().slice(0, 10);
+      if (state.lastWorkoutDate !== todayStr) {
+        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        state.streak = state.lastWorkoutDate === yesterday ? state.streak + 1 : 1;
+        state.lastWorkoutDate = todayStr;
+      }
+      state.totalWorkouts += 1;
+      saveState();
+
+      haptic('success');
+      playSuccessChord();
+      launchConfetti();
+      renderStats();
+      renderWorkout();
+
+      // Pre-fill diary form and navigate
+      document.getElementById('diary-type').value = w.diaryType;
+      document.getElementById('diary-result').placeholder = `Отлично! Запиши итог (${w.diaryType})`;
+      showToast('Тренировка завершена! Запиши результат в дневник', '🎉');
+      setTimeout(() => switchTab('progress'), 1100);
+    }
+
+    /* --- Smart Timer / Stopwatch Logic --- */
+    let timerMode = 'timer'; // 'timer' | 'stopwatch'
+    let timerTotal = 60;
+    let timerLeft = 60;
+    let swElapsed = 0; // in tenths of second
+    let timerRunning = false;
+    let timerInterval = null;
+    const RING_CIRC = 2 * Math.PI * 46; // 289.02
+
+    function setTimerMode(mode) {
+      if (timerRunning) toggleTimer();
+      timerMode = mode;
+      document.getElementById('mode-timer-btn').classList.toggle('active', mode === 'timer');
+      document.getElementById('mode-sw-btn').classList.toggle('active', mode === 'stopwatch');
+      document.getElementById('timer-presets').style.display = mode === 'timer' ? 'flex' : 'none';
+      document.getElementById('sw-hint').style.display = mode === 'stopwatch' ? 'block' : 'none';
+      document.getElementById('sw-save-record-btn').style.display = mode === 'stopwatch' && swElapsed > 0 ? 'block' : 'none';
+      document.getElementById('timer-sub-lbl').textContent = mode === 'timer' ? 'таймер' : 'какасана';
+      updateTimerUI();
+    }
+
+    function selectPreset(sec, label) {
+      if (timerRunning) toggleTimer();
+      timerTotal = sec;
+      timerLeft = sec;
+      document.getElementById('timer-sub-lbl').textContent = label;
+      document.querySelectorAll('.preset-chip').forEach(c => {
+        c.classList.toggle('active', c.textContent.includes(sec >= 120 ? '2м' : `${sec}с`));
+      });
+      haptic('light');
+      updateTimerUI();
+    }
+
+    function toggleTimer() {
+      haptic('medium');
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        document.getElementById('timer-start-btn').textContent = 'Старт';
+        if (timerMode === 'stopwatch' && swElapsed > 0) {
+          document.getElementById('sw-save-record-btn').style.display = 'block';
+        }
+      } else {
+        if (timerMode === 'timer' && timerLeft <= 0) timerLeft = timerTotal;
+        timerRunning = true;
+        document.getElementById('timer-start-btn').textContent = 'Пауза';
+        document.getElementById('sw-save-record-btn').style.display = 'none';
+
+        if (timerMode === 'timer') {
+          timerInterval = setInterval(() => {
+            timerLeft -= 0.1;
+            if (timerLeft <= 0) {
+              timerLeft = 0;
+              clearInterval(timerInterval);
+              timerRunning = false;
+              document.getElementById('timer-start-btn').textContent = 'Старт';
+              haptic('success');
+              playSuccessChord();
+              showToast('Время вышло! Готов к следующему подходу', '⏱');
             }
+            updateTimerUI();
+          }, 100);
+        } else {
+          timerInterval = setInterval(() => {
+            swElapsed += 1;
+            updateTimerUI();
+          }, 100);
         }
+      }
+    }
 
-        // АЛГОРИТМ СЖАТИЯ ФОТО 
-        async function compressImage(base64Str, maxWidth = 800) {
-            return new Promise((resolve) => {
-                let img = new Image();
-                img.src = base64Str;
-                img.onload = () => {
-                    let canvas = document.createElement('canvas');
-                    let width = img.width;
-                    let height = img.height;
-                    
-                    if (width > maxWidth) {
-                        height = Math.round((height * maxWidth) / width);
-                        width = maxWidth;
-                    }
-                    
-                    canvas.width = width;
-                    canvas.height = height;
-                    let ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-                    resolve(canvas.toDataURL('image/jpeg', 0.6)); // Сжимаем до 60% качества
-                };
-                img.onerror = () => resolve(base64Str);
-            });
-        }
+    function resetTimer() {
+      if (timerRunning) toggleTimer();
+      haptic('light');
+      if (timerMode === 'timer') {
+        timerLeft = timerTotal;
+      } else {
+        swElapsed = 0;
+        document.getElementById('sw-save-record-btn').style.display = 'none';
+      }
+      updateTimerUI();
+    }
 
-        async function captureAndAnalyze() {
-            const video = document.getElementById('camera-feed');
-            const errorMsg = document.getElementById('ai-error-msg');
-            errorMsg.classList.add('hidden');
+    function updateTimerUI() {
+      const textEl = document.getElementById('timer-text');
+      const ringEl = document.getElementById('timer-ring');
 
-            if (!currentImageBase64 && stream) {
-                const canvas = document.getElementById('camera-canvas');
-                canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-                canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-                currentImageBase64 = canvas.toDataURL('image/jpeg', 0.8);
-                document.getElementById('preview-image').src = currentImageBase64;
-                document.getElementById('preview-image').classList.remove('hidden');
-                stopCamera();
-            }
+      if (timerMode === 'timer') {
+        const secs = Math.ceil(timerLeft);
+        const m = String(Math.floor(secs / 60)).padStart(2, '0');
+        const s = String(secs % 60).padStart(2, '0');
+        textEl.textContent = `${m}:${s}`;
+        const ratio = timerTotal > 0 ? timerLeft / timerTotal : 0;
+        ringEl.style.strokeDashoffset = RING_CIRC * (1 - ratio);
+        ringEl.style.stroke = timerLeft <= 5 && timerLeft > 0 ? 'var(--amber)' : 'var(--mint)';
+      } else {
+        const secStr = (swElapsed / 10).toFixed(1);
+        textEl.textContent = `${secStr}с`;
+        // 15s = full ring (target milestone for Kakasana!)
+        const ratio = Math.min((swElapsed / 10) / 15, 1);
+        ringEl.style.strokeDashoffset = RING_CIRC * (1 - ratio);
+        ringEl.style.stroke = ratio >= 1 ? 'var(--lime)' : 'var(--amber)';
+      }
+    }
 
-            if (!currentImageBase64) {
-                errorMsg.innerText = "Загрузите фото перед анализом.";
-                errorMsg.classList.remove('hidden');
-                return;
-            }
+    function saveStopwatchRecord() {
+      const secStr = (swElapsed / 10).toFixed(1);
+      document.getElementById('diary-type').value = 'День А';
+      document.getElementById('diary-result').value = `Какасана: ${secStr} сек`;
+      switchTab('progress');
+      showToast(`Рекорд ${secStr} сек перенесён в дневник!`, '🔥');
+      haptic('success');
+    }
 
-            document.getElementById('btn-scan-text').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> СЖАТИЕ И ОТПРАВКА...';
+    /* ============================================================
+       8. TAB 3: YIN YOGA & 2-MINUTE BREATHING WIDGET
+       ============================================================ */
+    function renderYinYoga() {
+      const list = document.getElementById('yin-cards-list');
+      list.innerHTML = '';
+      YIN_FOCUSES.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = `yin-card ${selectedYinIdx === idx ? 'highlighted' : ''}`;
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <span class="badge purple">${item.tag}</span>
+          </div>
+          <div style="font-size:15px; font-weight:700; margin-bottom:6px;">${item.pair}</div>
+          <p style="font-size:12.5px; line-height:1.45; color:var(--text-muted);">${item.desc}</p>
+        `;
+        list.appendChild(card);
+      });
+    }
 
-            try {
-                // Сжимаем фото перед отправкой на Vercel
-                const compressedBase64 = await compressImage(currentImageBase64);
-                const base64Data = compressedBase64.split(',')[1];
-                
-                const response = await fetch('/api/scan', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ imageBase64: base64Data })
-                });
+    document.querySelectorAll('#mood-grid .mood-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.yin);
+        selectedYinIdx = selectedYinIdx === idx ? null : idx;
+        document.querySelectorAll('#mood-grid .mood-btn').forEach(b => {
+          b.classList.toggle('active', Number(b.dataset.yin) === selectedYinIdx);
+        });
+        haptic('light');
+        renderYinYoga();
+      });
+    });
 
-                // Читаем ответ как текст, чтобы "перехватить" ошибки таймаута Vercel
-                const textResult = await response.text();
-                let result;
-                try {
-                    result = JSON.parse(textResult);
-                } catch(e) {
-                    if (response.status === 504) throw new Error("Vercel оборвал соединение. Серверы Google слишком долго отвечали.");
-                    throw new Error("Неверный ответ сервера (возможно сбой Vercel).");
-                }
+    /* --- 2-Minute Shavasana Breathing (4s Inhale - 2s Hold - 6s Exhale) --- */
+    let breathRunning = false;
+    let breathTimer = null;
+    let breathTotalLeft = 120; // 2 min
+    let cycleSec = 0; // 0..11
 
-                if (!response.ok) {
-                    throw new Error(result.error || 'Неизвестная ошибка сервера Vercel');
-                }
+    function toggleBreathing() {
+      haptic('light');
+      if (breathRunning) {
+        clearInterval(breathTimer);
+        breathRunning = false;
+        document.getElementById('breath-toggle-btn').textContent = 'Продолжить';
+      } else {
+        if (breathTotalLeft <= 0) breathTotalLeft = 120;
+        breathRunning = true;
+        document.getElementById('breath-toggle-btn').textContent = 'Пауза';
+        updateBreathVisual();
+        breathTimer = setInterval(() => {
+          breathTotalLeft -= 1;
+          cycleSec = (cycleSec + 1) % 12;
+          if (breathTotalLeft <= 0) {
+            clearInterval(breathTimer);
+            breathRunning = false;
+            document.getElementById('breath-toggle-btn').textContent = 'Начать снова';
+            document.getElementById('breath-phase').textContent = 'Готово';
+            document.getElementById('breath-count').textContent = 'Намасте 🌙';
+            playSuccessChord();
+            haptic('success');
+            showToast('2 минуты шавасаны завершены', '🌙');
+          } else {
+            updateBreathVisual();
+          }
+          const m = String(Math.floor(breathTotalLeft / 60)).padStart(2, '0');
+          const s = String(breathTotalLeft % 60).padStart(2, '0');
+          document.getElementById('breath-total-time').textContent = `${m}:${s}`;
+        }, 1000);
+      }
+    }
 
-                document.getElementById('res-food-name').innerText = result.foodName || "Неизвестно";
-                document.getElementById('res-food-cals').innerText = result.calories || 0;
-                document.getElementById('res-food-pro').innerText = result.protein || 0;
-                document.getElementById('res-food-fat').innerText = result.fat || 0;
-                document.getElementById('res-food-carb').innerText = result.carbs || 0;
+    function updateBreathVisual() {
+      const circle = document.getElementById('breath-circle');
+      const aura = document.getElementById('breath-aura');
+      const phaseEl = document.getElementById('breath-phase');
+      const countEl = document.getElementById('breath-count');
 
-                document.getElementById('scan-result-card').classList.remove('hidden');
-                document.getElementById('btn-scan').classList.add('hidden');
+      if (cycleSec < 4) {
+        // Inhale 4s
+        phaseEl.textContent = 'Вдох';
+        countEl.textContent = `${4 - cycleSec} сек`;
+        circle.style.transitionDuration = '4s';
+        aura.style.transitionDuration = '4s';
+        circle.style.transform = 'scale(1.38)';
+        aura.style.transform = 'scale(1.55)';
+      } else if (cycleSec < 6) {
+        // Hold 2s
+        phaseEl.textContent = 'Задержка';
+        countEl.textContent = `${6 - cycleSec} сек`;
+      } else {
+        // Exhale 6s
+        phaseEl.textContent = 'Выдох';
+        countEl.textContent = `${12 - cycleSec} сек`;
+        circle.style.transitionDuration = '6s';
+        aura.style.transitionDuration = '6s';
+        circle.style.transform = 'scale(0.95)';
+        aura.style.transform = 'scale(0.95)';
+      }
+    }
 
-            } catch (error) {
-                console.error(error);
-                errorMsg.innerHTML = "<strong>Ошибка:</strong> " + error.message;
-                errorMsg.classList.remove('hidden');
-            } finally {
-                document.getElementById('btn-scan-text').innerHTML = '<i class="fa-solid fa-expand"></i> АНАЛИЗИРОВАТЬ';
-            }
-        }
+    function resetBreathing() {
+      if (breathRunning) toggleBreathing();
+      breathTotalLeft = 120;
+      cycleSec = 0;
+      document.getElementById('breath-total-time').textContent = '02:00';
+      document.getElementById('breath-phase').textContent = 'Готов';
+      document.getElementById('breath-count').textContent = '4–2–6';
+      document.getElementById('breath-toggle-btn').textContent = 'Начать дыхание';
+      document.getElementById('breath-circle').style.transform = 'scale(1)';
+      document.getElementById('breath-aura').style.transform = 'scale(1)';
+    }
 
-        function resetScanner() {
-            location.reload();
-        }
-    </script>
+    /* ============================================================
+       9. TAB 4: MILESTONES & DIARY
+       ============================================================ */
+    function renderMilestones() {
+      const list = document.getElementById('milestones-list');
+      list.innerHTML = '';
+      let sum = 0;
+
+      MILESTONES.forEach(m => {
+        const val = Number(state.milestones[m.id] || 0);
+        sum += val;
+        const isDone = val >= 100;
+        const item = document.createElement('div');
+        item.className = `milestone-item ${isDone ? 'done' : ''}`;
+        item.innerHTML = `
+          <div class="ms-top">
+            <div class="ms-title">${isDone ? '✅ ' : ''}${m.title}</div>
+            <span class="badge ${isDone ? 'lime' : ''}">${val}%</span>
+          </div>
+          <p class="ms-desc">${m.desc}</p>
+          <input type="range" min="0" max="100" step="10" value="${val}" oninput="updateMilestone('${m.id}', this.value)" />
+        `;
+        list.appendChild(item);
+      });
+
+      const avg = Math.round(sum / MILESTONES.length);
+      document.getElementById('readiness-pct').textContent = `${avg}%`;
+      const circ = 276.46;
+      document.getElementById('readiness-ring').style.strokeDashoffset = circ * (1 - avg / 100);
+    }
+
+    function updateMilestone(id, val) {
+      const prev = Number(state.milestones[id] || 0);
+      const next = Number(val);
+      state.milestones[id] = next;
+      saveState();
+      renderMilestones();
+      if (prev < 100 && next === 100) {
+        haptic('success');
+        playSuccessChord();
+        launchConfetti();
+        showToast('Ориентир закрыт на 100%! Так держать!', '🏆');
+      } else {
+        haptic('light');
+      }
+    }
+
+    /* --- Diary --- */
+    function initDiaryDate() {
+      document.getElementById('diary-date').value = new Date().toISOString().slice(0, 10);
+    }
+
+    function toggleFeelChip(btn) {
+      btn.classList.toggle('active');
+      haptic('light');
+    }
+
+    function addDiaryEntry() {
+      const date = document.getElementById('diary-date').value || new Date().toISOString().slice(0, 10);
+      const type = document.getElementById('diary-type').value;
+      const result = document.getElementById('diary-result').value.trim();
+      const notes = document.getElementById('diary-notes').value.trim();
+      const chips = Array.from(document.querySelectorAll('#feel-chips .feel-chip.active')).map(c => c.textContent);
+
+      if (!result && !notes && chips.length === 0) {
+        showToast('Напиши результат или выбери ощущения', '📝');
+        return;
+      }
+
+      const entry = {
+        id: Date.now(),
+        date,
+        type,
+        result: result || 'Выполнено по плану',
+        notes,
+        chips
+      };
+
+      state.diary.unshift(entry);
+      saveState();
+      haptic('success');
+      playTone(659.25, 0.16);
+      showToast('Запись сохранена в дневник', '✅');
+
+      // Reset inputs
+      document.getElementById('diary-result').value = '';
+      document.getElementById('diary-notes').value = '';
+      document.querySelectorAll('#feel-chips .feel-chip').forEach(c => c.classList.remove('active'));
+      renderDiary();
+    }
+
+    function setDiaryFilter(filter, btn) {
+      diaryFilter = filter;
+      document.querySelectorAll('#diary-filter-pills .pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      haptic('light');
+      renderDiary();
+    }
+
+    function deleteDiaryEntry(id) {
+      state.diary = state.diary.filter(e => e.id !== id);
+      saveState();
+      haptic('light');
+      renderDiary();
+    }
+
+    function renderDiary() {
+      const list = document.getElementById('diary-list');
+      const filtered = diaryFilter === 'all' ? state.diary : state.diary.filter(e => e.type === diaryFilter);
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty-state">Пока нет записей. Запиши первую тренировку — видеть свой рост в цифрах бесценно!</div>`;
+        return;
+      }
+
+      list.innerHTML = '';
+      filtered.forEach(e => {
+        const badgeColor = e.type === 'Инь-йога' ? 'purple' : e.type === 'Разгрузка' ? 'mint' : 'lime';
+        const chipsHtml = (e.chips || []).map(c => `<span class="badge" style="font-size:10.5px;">${c}</span>`).join(' ');
+        const el = document.createElement('div');
+        el.className = 'diary-entry';
+        el.innerHTML = `
+          <div class="diary-meta">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="badge ${badgeColor}">${e.type}</span>
+              <span style="font-size:12px; color:var(--text-muted);">${e.date}</span>
+            </div>
+            <button class="diary-del" onclick="deleteDiaryEntry(${e.id})" title="Удалить">✕</button>
+          </div>
+          <div style="font-size:14.5px; font-weight:700; margin-bottom:4px;">${escapeHtml(e.result)}</div>
+          ${e.notes ? `<p style="font-size:12.5px; color:var(--text-muted); margin-bottom:6px;">${escapeHtml(e.notes)}</p>` : ''}
+          ${chipsHtml ? `<div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;">${chipsHtml}</div>` : ''}
+        `;
+        list.appendChild(el);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    /* ============================================================
+       10. CONFETTI ANIMATION (CANVAS)
+       ============================================================ */
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#4ADE80', '#2DD4BF', '#F59E0B', '#A78BFA', '#FFFFFF'];
+      const particles = Array.from({ length: 75 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 120,
+        y: canvas.height * 0.55,
+        vx: (Math.random() - 0.5) * 12,
+        vy: -Math.random() * 14 - 5,
+        size: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 12,
+        life: 1
+      }));
+
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.38;
+          p.rot += p.vrot;
+          p.life -= 0.012;
+          if (p.life > 0) {
+            alive = true;
+            ctx.save();
+            ctx.globalAlpha = p.life;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot * Math.PI / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            ctx.restore();
+          }
+        });
+        if (alive) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    /* ============================================================
+       11. INIT APP
+       ============================================================ */
+    function init() {
+      renderStats();
+      renderWeekRibbon();
+      renderDayHero();
+      renderEquipment();
+      renderWorkout();
+      updateTimerUI();
+      renderYinYoga();
+      renderMilestones();
+      initDiaryDate();
+      renderDiary();
+    }
+
+    init();
+  </script>
 </body>
-</html>
